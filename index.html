@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM BREACH</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            color: #0F0;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.78);
+            text-align: center;
+        }
+        pre {
+            font-size: clamp(6px, 1.5vw, 13px);
+            line-height: 1.05;
+            color: #0F0;
+            text-shadow: 0 0 8px #0F0;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #ff2a2a;
+            text-shadow: 0 0 12px #ff0000;
+            font-size: clamp(22px, 5vw, 40px);
+            margin: 10px 0;
+            letter-spacing: 3px;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0.3; }
+        }
+        p {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        input {
+            background: black;
+            border: 2px solid #0F0;
+            color: #0F0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 22px;
+            padding: 8px 15px;
+            text-align: center;
+            outline: none;
+            box-shadow: 0 0 10px #0F0;
+            width: 200px;
+        }
+        button {
+            margin-top: 15px;
+            background: #0F0;
+            color: black;
+            border: none;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 10px 25px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #5f5;
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="overlay">
+    <pre id="eye">
+               .oodMMMMMMMMMMMMMMax.
+           .odMMMMMMMMMMMMMMMMMMMMMMMax.
+        .dMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMb.
+      .dMMMMMMMMMMMMMM"""   """MMMMMMMMMMMMMb.
+     dMMMMMMMMMMMM""             ""MMMMMMMMMMMb
+    dMMMMMMMMMM"         .x.         "MMMMMMMMMb
+   dMMMMMMMMM"         .dMMMb.         "MMMMMMMMb
+   MMMMMMMMM          dMMMMMMMb          MMMMMMMM
+   MMMMMMMMM          MMMMMMMMM          MMMMMMMM
+   MMMMMMMMM          "MMMMMMM"          MMMMMMMM
+   YMMMMMMMMb.         "YMMMY"         .dMMMMMMMP
+    YMMMMMMMMMb.         "'"         .dMMMMMMMMMP
+     YMMMMMMMMMMMb..             ..dMMMMMMMMMMMP
+      "YMMMMMMMMMMMMMMb.......dMMMMMMMMMMMMMMP"
+        "YMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMP"
+           "YMMMMMMMMMMMMMMMMMMMMMMMMMMMP"
+               ""YMMMMMMMMMMMMMMMMMPP""
+    </pre>
+    <h1>[ ВАС ЗАМЕТИЛИ ]</h1>
+    <p>ДОСТУП К СИСТЕМЕ ЗАБЛОКИРОВАН. ВВЕДИТЕ КОД ОТМЕНЫ:</p>
+    <input type="text" id="codeInput" placeholder="****" autocomplete="off">
+    <button onclick="checkCode()">ПОДТВЕРДИТЬ</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    // === НАСТРОЙКИ ===
+    const SECRET_CODE = "7777"; // Код, который нужно ввести
+    const DELAY_MS = 3500;      // Через сколько миллисекунд появится глаз (3500 = 3.5 сек)
+    // =================
+
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = '01';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0F0';
+        ctx.font = fontSize + 'px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    setInterval(drawMatrix, 35);
+
+    // Появление глаза и окна ввода
+    setTimeout(() => {
+        document.getElementById('overlay').style.display = 'flex';
+        document.getElementById('codeInput').focus();
+    }, DELAY_MS);
+
+    function checkCode() {
+        const val = document.getElementById('codeInput').value.trim();
+        const status = document.getElementById('status');
+        if (val === SECRET_CODE) {
+            status.style.color = '#0F0';
+            status.innerText = 'КОД ПРИНЯТ. СЛЕЖКА ОСТАНОВЛЕНА.';
+            setTimeout(() => {
+                document.getElementById('overlay').style.display = 'none';
+            }, 1500);
+        } else {
+            status.style.color = '#ff2a2a';
+            status.innerText = 'ОШИБКА! ОТПРАВКА ДАННЫХ ПРОДОЛЖАЕТСЯ...';
+            document.getElementById('codeInput').value = '';
+        }
+    }
+
+    document.getElementById('codeInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') checkCode();
+    });
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+</body>
+</html>
